@@ -18,7 +18,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-const CARD_VERSION = "1.6.1";
+const CARD_VERSION = "1.7.0";
 const CARD_TAG = "energy-flow-card-by-lutarym";
 const EDITOR_TAG = "energy-flow-card-by-lutarym-editor";
 
@@ -468,6 +468,9 @@ const DEFAULT_CONFIG = {
   // schonend. Schonend heisst: kein Weichzeichner, keine Leuchtspur unter
   // den Strichen, hoechstens 30 Bilder je Sekunde.
   render_mode: "auto",
+  // Energiesparmodus: gleiche Darstellung, aber hoechstens 15 Bilder je
+  // Sekunde. Spart Rechenleistung und Akku auf Tablets und Wandpanels.
+  energy_saving: false,
   // Akkusaeule rechts neben dem Fluss.
   battery_bar: true,
   battery_bar_animation: 1,
@@ -964,6 +967,17 @@ class LutarymEnergyFlowCard extends HTMLElement {
     if (m === "safe") return true;
     if (m === "full") return false;
     return /Android/i.test((window.navigator && navigator.userAgent) || "");
+  }
+
+  /**
+   * Mindestabstand zwischen zwei Bildern in Millisekunden, 0 heisst so
+   * oft wie der Browser zeichnet. Ein paar Millisekunden Spielraum, weil
+   * requestAnimationFrame nicht ganz gleichmaessig kommt.
+   */
+  _bildAbstand() {
+    if (this._config && this._config.energy_saving) return 1000 / 15 - 4;
+    if (this._schonend()) return 1000 / 30 - 3;
+    return 0;
   }
 
   /** Eingestellter Schriftfaktor, begrenzt auf einen lesbaren Bereich. */
@@ -2479,8 +2493,8 @@ class LutarymEnergyFlowCard extends HTMLElement {
   _startAnimation() {
     let zuletzt = performance.now();
     const tick = (jetzt) => {
-      // Schonend hoechstens etwa 30 Bilder je Sekunde.
-      if (this._schonend() && jetzt - zuletzt < 30) {
+      // Energiesparend oder schonend: weniger Bilder je Sekunde.
+      if (jetzt - zuletzt < this._bildAbstand()) {
         this._animLoop = requestAnimationFrame(tick);
         return;
       }
@@ -2543,7 +2557,9 @@ class LutarymEnergyFlowCard extends HTMLElement {
       const el = this._el(id);
       if (!el) return;
       s.winkel = (s.winkel + s.gradProSek * dt) % 360;
-      el.setAttribute("transform", `rotate(${s.winkel.toFixed(2)})`);
+      const wert = `rotate(${s.winkel.toFixed(2)})`;
+      // Nur schreiben, wenn sich etwas aendert, das spart Neuzeichnen.
+      if (s.zuletzt !== wert) { s.zuletzt = wert; el.setAttribute("transform", wert); }
     });
 
     // Pulsieren
@@ -2552,7 +2568,8 @@ class LutarymEnergyFlowCard extends HTMLElement {
       if (!el) return;
       const p = (zeit % s.dauer) / s.dauer;
       const welle = 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
-      el.setAttribute("opacity", (s.min + (s.max - s.min) * welle).toFixed(2));
+      const wert = (s.min + (s.max - s.min) * welle).toFixed(2);
+      if (s.zuletzt !== wert) { s.zuletzt = wert; el.setAttribute("opacity", wert); }
     });
   }
 
@@ -2708,6 +2725,7 @@ const EDITOR_TEXTE = {
     thema: { auto: "Automatisch (wie Home Assistant)", dunkel: "Dunkel", hell: "Hell", ha: "Home Assistant Design", oled: "OLED Schwarz", mitternacht: "Mitternachtsblau", graphit: "Graphit" },
     demo: "Demomodus (Beispielwerte)",
     show_names: "Namen anzeigen",
+    energy_saving: "Energiesparmodus (15 Bilder/s, gleiche Optik)",
     animate: "Animation",
     animation_speed: "Animationsgeschwindigkeit (1 = normal)",
     font_scale: "Schriftgröße (1 = normal)",
@@ -2801,6 +2819,7 @@ const EDITOR_TEXTE = {
     thema: { auto: "Automatic (like Home Assistant)", dunkel: "Dark", hell: "Light", ha: "Home Assistant theme", oled: "OLED black", mitternacht: "Midnight blue", graphit: "Graphite" },
     demo: "Demo mode (sample values)",
     show_names: "Show names",
+    energy_saving: "Energy saving (15 fps, same look)",
     animate: "Animation",
     animation_speed: "Animation speed (1 = normal)",
     font_scale: "Font size (1 = normal)",
@@ -2894,6 +2913,7 @@ const EDITOR_TEXTE = {
     thema: { auto: "Automatique (comme Home Assistant)", dunkel: "Sombre", hell: "Clair", ha: "Thème Home Assistant", oled: "Noir OLED", mitternacht: "Bleu nuit", graphit: "Graphite" },
     demo: "Mode démo (valeurs d'exemple)",
     show_names: "Afficher les noms",
+    energy_saving: "Mode économie d'énergie (15 img/s, même aspect)",
     animate: "Animation",
     animation_speed: "Vitesse d'animation (1 = normal)",
     font_scale: "Taille du texte (1 = normal)",
@@ -2987,6 +3007,7 @@ const EDITOR_TEXTE = {
     thema: { auto: "自動（Home Assistant に合わせる）", dunkel: "ダーク", hell: "ライト", ha: "Home Assistant テーマ", oled: "OLED ブラック", mitternacht: "ミッドナイトブルー", graphit: "グラファイト" },
     demo: "デモモード（サンプル値）",
     show_names: "名前を表示",
+    energy_saving: "省エネモード（15 fps、見た目は同じ）",
     animate: "アニメーション",
     animation_speed: "アニメーション速度（1 = 標準）",
     font_scale: "文字サイズ（1 = 標準）",
@@ -3209,6 +3230,7 @@ class LutarymEnergyFlowCardEditor extends HTMLElement {
         ] } } },
         { name: "show_names", selector: JA_NEIN },
         { name: "animate", selector: JA_NEIN },
+        { name: "energy_saving", selector: JA_NEIN },
         { name: "animation_speed", selector: { number: { min: 0.25, max: 3, step: 0.25, mode: "slider" } } },
         { name: "font_scale", selector: { number: { min: 0.7, max: 1.15, step: 0.05, mode: "slider" } } },
         { name: "animation_style", selector: { select: { mode: "dropdown",

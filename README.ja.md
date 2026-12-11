@@ -1,6 +1,6 @@
 # Energy Flow Card by Lutarym
 
-Version 1.6.1
+Version 1.7.0
 
 [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **日本語**
 
@@ -113,6 +113,7 @@ consumers:
 | `font_scale` | `1` | すべての文字の大きさの係数、0.7 から 1.15 |
 | `animation_style` | `striche` | ラインのアニメーション：`striche`（破線）、`punkte`（点）、`perlen`（パール）、`lang`（長い破線）、`komet`（彗星）、`morse`（モールス）、`lauflicht`（流れる光）、`neon`（ネオン）、`puls`（脈動）、`blitz`（稲妻） |
 | `render_mode` | `auto` | 描画モード：`auto`（Android では軽量）、`full`（すべての効果）、`safe`（ぼかしと光の軌跡なし、最大 30 fps。一部の Android 端末でのちらつき対策） |
+| `energy_saving` | `false` | 省エネモード：すべての効果を保ったまま最大 15 fps で描画。タブレットや壁掛けパネルの CPU とバッテリーを節約 |
 | `battery_bar` | `true` | 右側にカードの高さいっぱいの蓄電池バー。フローは左寄せ、バーは右寄せのまま |
 | `battery_bar_animation` | `1` | 蓄電池バーのアニメーション、0 から 12：静止、波、脈動、泡、きらめき、なめらかな充填、シマー、稲妻、雨、炎、マトリックス、スキャンライン、鼓動 |
 | `battery_bar_percent` | `true` | 蓄電池バーにパーセントを表示 |

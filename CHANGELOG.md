@@ -4,6 +4,11 @@
 
 ## English
 
+### v1.7.0
+
+- New: energy saving mode `energy_saving` (editor: General). Same look with all effects, but at most 15 frames per second instead of up to 60. Saves CPU, GPU and battery on tablets and wall panels
+- Rotating and pulsing elements are only redrawn when their value actually changes
+
 ### v1.6.1
 
 - Fix: colourful flickering dots on some Android devices (Companion app). New option `render_mode`: `auto` (default, safe on Android), `full`, `safe`. Safe mode draws without blur filter and glow trail and runs at max. 30 fps
@@ -82,6 +87,11 @@ First release.
 - Languages: English, German, French and Japanese
 
 ## Deutsch
+
+### v1.7.0
+
+- Neu: Energiesparmodus `energy_saving` (Editor: Allgemein). Gleiche Optik mit allen Effekten, aber höchstens 15 statt bis zu 60 Bilder je Sekunde. Spart Rechenleistung, Grafik und Akku auf Tablets und Wandpanels
+- Drehende und pulsierende Elemente werden nur noch neu gezeichnet, wenn sich ihr Wert wirklich ändert
 
 ### v1.6.1
 
@@ -162,6 +172,11 @@ Erste Veröffentlichung.
 
 ## Français
 
+### v1.7.0
+
+- Nouveau : mode économie d'énergie `energy_saving` (éditeur : Général). Même aspect avec tous les effets, mais 15 images par seconde au maximum au lieu de 60. Économise processeur, carte graphique et batterie sur tablettes et panneaux muraux
+- Les éléments qui tournent ou pulsent ne sont redessinés que si leur valeur change réellement
+
 ### v1.6.1
 
 - Correction : points colorés clignotants sur certains appareils Android (application Companion). Nouvelle option `render_mode` : `auto` (par défaut, économe sur Android), `full`, `safe`. Le mode économe dessine sans flou ni traînée lumineuse, à 30 images/s au maximum
@@ -240,6 +255,11 @@ Première version.
 - Langues : anglais, allemand, français et japonais
 
 ## 日本語
+
+### v1.7.0
+
+- 新機能：省エネモード `energy_saving`（エディター：全般）。すべての効果を保ったまま、最大 60 fps ではなく最大 15 fps で描画します。タブレットや壁掛けパネルの CPU・GPU・バッテリーを節約します
+- 回転・脈動する要素は、値が実際に変わったときだけ再描画されます
 
 ### v1.6.1
 
