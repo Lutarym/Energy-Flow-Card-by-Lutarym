@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.6.1
+
+- Fix: colourful flickering dots on some Android devices (Companion app). New option `render_mode`: `auto` (default, safe on Android), `full`, `safe`. Safe mode draws without blur filter and glow trail and runs at max. 30 fps
+
 ### v1.6.0
 
 - New: click on heat pump, wallbox or a consumer shows its history of 24 hours or 7 days with average, peak and energy, also for areas
@@ -78,6 +82,10 @@ First release.
 - Languages: English, German, French and Japanese
 
 ## Deutsch
+
+### v1.6.1
+
+- Fix: bunte flackernde Punkte auf manchen Android-Geräten (Companion App). Neue Option `render_mode`: `auto` (Standard, schonend auf Android), `full`, `safe`. Schonend zeichnet ohne Weichzeichner und Leuchtspur und mit höchstens 30 Bildern je Sekunde
 
 ### v1.6.0
 
@@ -154,6 +162,10 @@ Erste Veröffentlichung.
 
 ## Français
 
+### v1.6.1
+
+- Correction : points colorés clignotants sur certains appareils Android (application Companion). Nouvelle option `render_mode` : `auto` (par défaut, économe sur Android), `full`, `safe`. Le mode économe dessine sans flou ni traînée lumineuse, à 30 images/s au maximum
+
 ### v1.6.0
 
 - Nouveau : un clic sur la pompe à chaleur, la borne ou un consommateur montre son historique sur 24 heures ou 7 jours avec moyenne, maximum et énergie, aussi pour les pièces
@@ -228,6 +240,10 @@ Première version.
 - Langues : anglais, allemand, français et japonais
 
 ## 日本語
+
+### v1.6.1
+
+- 修正：一部の Android 端末（Companion アプリ）でカラフルな点がちらつく問題。新オプション `render_mode`：`auto`（標準、Android では軽量）、`full`、`safe`。軽量モードはぼかしフィルターと光の軌跡を使わず、最大 30 fps で描画します
 
 ### v1.6.0
 

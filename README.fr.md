@@ -1,6 +1,6 @@
 # Energy Flow Card by Lutarym
 
-Version 1.6.0
+Version 1.6.1
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
@@ -112,6 +112,7 @@ Symboles : `steckdose` (prise), `waschmaschine` (lave-linge), `spuelmaschine` (l
 | `animation_speed` | `1` | Facteur de vitesse de l'animation, 0,25 à 3 |
 | `font_scale` | `1` | Facteur de taille pour tous les textes, 0,7 à 1,15 |
 | `animation_style` | `striche` | Animation des lignes : `striche` (traits), `punkte` (points), `perlen` (perles), `lang` (traits longs), `komet` (comète), `morse`, `lauflicht` (chenillard), `neon`, `puls` (pulsation), `blitz` (éclair) |
+| `render_mode` | `auto` | Rendu : `auto` (économe sur Android), `full` (tous les effets), `safe` (sans flou ni traînée lumineuse, 30 images/s max. ; évite les points clignotants sur certains appareils Android) |
 | `battery_bar` | `true` | Barre de batterie à droite, sur toute la hauteur de la carte. Le flux reste aligné à gauche, la barre à droite |
 | `battery_bar_animation` | `1` | Animation de la barre de batterie, 0 à 12 : statique, vagues, pulsation, bulles, paillettes, remplissage doux, miroitement, éclair, pluie, feu, matrix, ligne de balayage, battement de cœur |
 | `battery_bar_percent` | `true` | Afficher le pourcentage dans la barre de batterie |

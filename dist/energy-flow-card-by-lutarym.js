@@ -18,7 +18,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-const CARD_VERSION = "1.6.0";
+const CARD_VERSION = "1.6.1";
 const CARD_TAG = "energy-flow-card-by-lutarym";
 const EDITOR_TAG = "energy-flow-card-by-lutarym-editor";
 
@@ -463,6 +463,11 @@ const DEFAULT_CONFIG = {
   theme: "dunkel",
   // Aussehen der laufenden Leitungen, siehe STILE.
   animation_style: "striche",
+  // Darstellung: "auto" schaltet auf Android (Companion App, WebView)
+  // in den schonenden Modus, "full" zeichnet immer alles, "safe" immer
+  // schonend. Schonend heisst: kein Weichzeichner, keine Leuchtspur unter
+  // den Strichen, hoechstens 30 Bilder je Sekunde.
+  render_mode: "auto",
   // Akkusaeule rechts neben dem Fluss.
   battery_bar: true,
   battery_bar_animation: 1,
@@ -947,6 +952,18 @@ class LutarymEnergyFlowCard extends HTMLElement {
   _stil() {
     const name = this._config && this._config.animation_style;
     return STILE[name] || STILE.striche;
+  }
+
+  /**
+   * Schonende Darstellung. Manche Android-GPUs (WebView der Companion App)
+   * zeichnen den SVG-Weichzeichner fehlerhaft, wenn er jedes Bild neu
+   * berechnet werden muss: es erscheinen bunte, flackernde Punkte.
+   */
+  _schonend() {
+    const m = this._config && this._config.render_mode;
+    if (m === "safe") return true;
+    if (m === "full") return false;
+    return /Android/i.test((window.navigator && navigator.userAgent) || "");
   }
 
   /** Eingestellter Schriftfaktor, begrenzt auf einen lesbaren Bereich. */
@@ -1666,6 +1683,7 @@ class LutarymEnergyFlowCard extends HTMLElement {
   /* -------------------- Zeichnung -------------------- */
 
   _defs() {
+    if (this._schonend()) return "";
     return `
       <defs>
         <filter id="glowBlur" x="-50%" y="-50%" width="200%" height="200%">
@@ -1681,9 +1699,9 @@ class LutarymEnergyFlowCard extends HTMLElement {
       <g id="ltg-${id}">
         <path class="pipe-shell" d="${pfad}"/>
         <path class="pipe" id="pipe-${id}" d="${pfad}"/>
-        <path class="flow-glow" id="fg-${id}" d="${pfad}"/>
+        ${this._schonend() ? "" : `<path class="flow-glow" id="fg-${id}" d="${pfad}"/>
         <path class="flow-glow" id="fg2-${id}" d="${pfad}"/>
-        <path class="flow-glow" id="fg3-${id}" d="${pfad}"/>
+        <path class="flow-glow" id="fg3-${id}" d="${pfad}"/>`}
         <path class="flow" id="f-${id}" d="${pfad}"/>
         <path class="flow" id="f2-${id}" d="${pfad}"/>
         <path class="flow" id="f3-${id}" d="${pfad}"/>
@@ -1704,7 +1722,7 @@ class LutarymEnergyFlowCard extends HTMLElement {
       <g class="node" id="dev-${id}" transform="translate(${pos.x} ${pos.y})"
          ${entity ? `data-entity="${entity}"` : ""} ${entityId ? `data-entity-id="${escapeHtml(entityId)}"` : ""}
          ${verlauf ? `data-verlauf="${verlauf}"` : ""}>
-        <circle id="glow-${id}" class="node-glow" r="${radius}" opacity="0" filter="url(#glowBlur)"/>
+        <circle id="glow-${id}" class="node-glow" r="${radius}" opacity="0"${this._schonend() ? "" : ` filter="url(#glowBlur)"`}/>
         <circle class="node-bg" r="${radius}"/>
         <circle id="ring-${id}" class="node-ring" r="${radius}"/>
         ${label ? `<rect class="label-bg" x="${-(textBreite(label) * (radius > 40 ? 5.2 : 3.8) * f + 8)}" y="${ly - 13 * f}"
@@ -2077,7 +2095,7 @@ class LutarymEnergyFlowCard extends HTMLElement {
     const glow = this._el(`glow-${id}`);
     if (!glow) return;
     glow.style.stroke = farbe;
-    if (aktiv && this._config.animate) {
+    if (aktiv && this._config.animate && !this._schonend()) {
       this._puls.set(`glow-${id}`, { dauer: 2.8, min: 0.12, max: 0.45 });
     } else {
       this._puls.delete(`glow-${id}`);
@@ -2461,6 +2479,11 @@ class LutarymEnergyFlowCard extends HTMLElement {
   _startAnimation() {
     let zuletzt = performance.now();
     const tick = (jetzt) => {
+      // Schonend hoechstens etwa 30 Bilder je Sekunde.
+      if (this._schonend() && jetzt - zuletzt < 30) {
+        this._animLoop = requestAnimationFrame(tick);
+        return;
+      }
       // Getrennt oder ausserhalb des Bildes: Schleife beenden. Sie startet
       // wieder, sobald die Karte sichtbar wird.
       if (!this.isConnected || this._sichtbar === false) {
@@ -2630,7 +2653,7 @@ class LutarymEnergyFlowCard extends HTMLElement {
       .verlauf-achse { fill: ${t.sub}; font-size: 11px; font-family: Roboto, "Segoe UI", system-ui, sans-serif; }
       .verlauf-gitter { stroke: ${t.knotenRand}; stroke-width: 1; }
       .node-bg { fill: ${t.knoten}; stroke: ${t.knotenRand}; stroke-width: 2; }
-      .node-glow { fill: none; stroke-width: 8; }
+      .node-glow { fill: none; stroke-width: ${this._schonend() ? 4 : 8}; }
       .node-ring {
         fill: none; stroke-width: 2.5; opacity: 0;
         transition: opacity 500ms ease, stroke 500ms ease;
@@ -2689,6 +2712,8 @@ const EDITOR_TEXTE = {
     animation_speed: "Animationsgeschwindigkeit (1 = normal)",
     font_scale: "Schriftgröße (1 = normal)",
     animation_style: "Animationsstil der Leitungen",
+    render_mode: "Darstellung",
+    darstellung: { auto: "Automatisch (schonend auf Android)", full: "Voll (alle Effekte)", safe: "Schonend (gegen Grafikfehler)" },
     stil: {
       striche: "Striche", punkte: "Punkte", perlen: "Perlen", lang: "Lange Striche",
       komet: "Komet", morse: "Morse", lauflicht: "Lauflicht", neon: "Neon",
@@ -2780,6 +2805,8 @@ const EDITOR_TEXTE = {
     animation_speed: "Animation speed (1 = normal)",
     font_scale: "Font size (1 = normal)",
     animation_style: "Line animation style",
+    render_mode: "Rendering",
+    darstellung: { auto: "Automatic (safe on Android)", full: "Full (all effects)", safe: "Safe (avoids graphics glitches)" },
     stil: {
       striche: "Dashes", punkte: "Dots", perlen: "Pearls", lang: "Long dashes",
       komet: "Comet", morse: "Morse", lauflicht: "Running light", neon: "Neon",
@@ -2871,6 +2898,8 @@ const EDITOR_TEXTE = {
     animation_speed: "Vitesse d'animation (1 = normal)",
     font_scale: "Taille du texte (1 = normal)",
     animation_style: "Style d'animation des lignes",
+    render_mode: "Rendu",
+    darstellung: { auto: "Automatique (économe sur Android)", full: "Complet (tous les effets)", safe: "Économe (évite les artefacts)" },
     stil: {
       striche: "Tirets", punkte: "Points", perlen: "Perles", lang: "Longs tirets",
       komet: "Comète", morse: "Morse", lauflicht: "Lumière mobile", neon: "Néon",
@@ -2962,6 +2991,8 @@ const EDITOR_TEXTE = {
     animation_speed: "アニメーション速度（1 = 標準）",
     font_scale: "文字サイズ（1 = 標準）",
     animation_style: "ラインのアニメーション",
+    render_mode: "描画モード",
+    darstellung: { auto: "自動（Android では軽量）", full: "フル（すべての効果）", safe: "軽量（表示乱れ対策）" },
     stil: {
       striche: "破線", punkte: "点", perlen: "パール", lang: "長い破線",
       komet: "彗星", morse: "モールス", lauflicht: "流れる光", neon: "ネオン",
@@ -3182,6 +3213,8 @@ class LutarymEnergyFlowCardEditor extends HTMLElement {
         { name: "font_scale", selector: { number: { min: 0.7, max: 1.15, step: 0.05, mode: "slider" } } },
         { name: "animation_style", selector: { select: { mode: "dropdown",
           options: STIL_NAMEN.map((k) => ({ value: k, label: EDITOR_TEXTE[sp].stil[k] })) } } },
+        { name: "render_mode", selector: { select: { mode: "dropdown",
+          options: ["auto", "full", "safe"].map((k) => ({ value: k, label: EDITOR_TEXTE[sp].darstellung[k] })) } } },
         { name: "max_power", selector: { number: { min: 1000, max: 50000, step: 500, mode: "box" } } },
         { name: "kw_threshold", selector: { number: { min: 0, max: 10000, step: 100, mode: "box" } } },
         { name: "min_flow", selector: { number: { min: 0, max: 500, step: 1, mode: "box" } } },

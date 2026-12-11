@@ -1,6 +1,6 @@
 # Energy Flow Card by Lutarym
 
-Version 1.6.0
+Version 1.6.1
 
 [English](README.md) · **Deutsch** · [Français](README.fr.md) · [日本語](README.ja.md)
 
@@ -112,6 +112,7 @@ Symbole: `steckdose`, `waschmaschine`, `spuelmaschine`, `herd`, `kuehlschrank`, 
 | `animation_speed` | `1` | Faktor für die Animationsgeschwindigkeit, 0,25 bis 3 |
 | `font_scale` | `1` | Faktor für alle Schriften, 0,7 bis 1,15 |
 | `animation_style` | `striche` | Animation der Leitungen: `striche`, `punkte`, `perlen`, `lang`, `komet`, `morse`, `lauflicht`, `neon`, `puls`, `blitz` |
+| `render_mode` | `auto` | Darstellung: `auto` (schonend auf Android), `full` (alle Effekte), `safe` (ohne Weichzeichner und Leuchtspur, max. 30 fps; hilft gegen flackernde Punkte auf manchen Android-Geräten) |
 | `battery_bar` | `true` | Akkusäule rechts, über die ganze Höhe der Karte. Der Fluss bleibt linksbündig, die Säule rechtsbündig |
 | `battery_bar_animation` | `1` | Animation der Akkusäule, 0 bis 12: statisch, Wellen, Pulsieren, Blasen, Glitzer, sanft auffüllend, Schimmern, Blitz, Regen, Feuer, Matrix, Scanline, Herzschlag |
 | `battery_bar_percent` | `true` | Prozent in der Akkusäule anzeigen |
