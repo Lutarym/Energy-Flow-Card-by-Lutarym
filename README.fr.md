@@ -1,6 +1,6 @@
 # Energy Flow Card by Lutarym
 
-Version 1.7.0
+Version 1.7.1
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [日本語](README.ja.md)
 
@@ -132,4 +132,4 @@ Symboles : `steckdose` (prise), `waschmaschine` (lave-linge), `spuelmaschine` (l
 
 ## Licence
 
-GNU General Public License v3.0 (GPL-3.0), voir LICENSE.
+GNU General Public License v3.0, voir [LICENSE](LICENSE).

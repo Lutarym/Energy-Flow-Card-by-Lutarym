@@ -18,7 +18,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-const CARD_VERSION = "1.7.0";
+const CARD_VERSION = "1.7.1";
 const CARD_TAG = "energy-flow-card-by-lutarym";
 const EDITOR_TAG = "energy-flow-card-by-lutarym-editor";
 
@@ -284,6 +284,8 @@ const PLATZ_PFAD = {
 const ABR = { X: 310, OBEN: 192, UNTEN: 328, HOEHE: 52, BREITE_MIN: 148, BREITE_MAX: 176 };
 // Abrechnungswerte neu holen nach so vielen Millisekunden.
 const ABR_INTERVALL = 10 * 60 * 1000;
+/** Suchfenster um den Beginn der Abrechnung fuer den Zaehlerstand: 72 Stunden. */
+const ABR_FENSTER = 72 * 3600000;
 const ORTE = { de: "de-DE", en: "en-US", fr: "fr-FR", ja: "ja-JP" };
 
 /** Reihenfolge, in der freie Plaetze an Verbraucher ohne Wunsch gehen. */
@@ -535,6 +537,18 @@ function abrechnungsBeginn(monat, tag, heute) {
   };
   const diesesJahr = am(heute.getFullYear());
   return diesesJahr <= heute ? diesesJahr : am(heute.getFullYear() - 1);
+}
+
+/** Zaehlerstand eines Zustands in kWh, oder null. */
+function kwhAus(st) {
+  if (!st) return null;
+  const v = parseFloat(st.state);
+  if (!Number.isFinite(v)) return null;
+  const einheit = String((st.attributes && st.attributes.unit_of_measurement) || "").trim().toLowerCase();
+  if (einheit === "kwh") return v;
+  if (einheit === "wh") return v / 1000;
+  if (einheit === "mwh") return v * 1000;
+  return null;
 }
 
 /** Leistung eines Zustands in Watt, oder null. */
@@ -1823,6 +1837,46 @@ class LutarymEnergyFlowCard extends HTMLElement {
     return null;
   }
 
+  /**
+   * Zaehlerstand in kWh zu Beginn: der letzte Stand der Stundenstatistik vor
+   * start, sonst der erste danach. Gesucht wird ABR_FENSTER vor bis nach start.
+   */
+  async _zaehlerstandBei(id, start) {
+    const hass = this._hass;
+    if (!hass || !hass.callWS) return null;
+    const beginn = start.getTime();
+    try {
+      const r = await hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: new Date(beginn - ABR_FENSTER).toISOString(),
+        end_time: new Date(beginn + ABR_FENSTER).toISOString(),
+        statistic_ids: [id], period: "hour", types: ["state"], units: { energy: "kWh" },
+      });
+      const liste = ((r && r[id]) || [])
+        .filter((x) => typeof x.state === "number" && Number.isFinite(x.state))
+        .map((x) => [typeof x.start === "number" ? x.start : Date.parse(x.start), x.state])
+        .filter((x) => !Number.isNaN(x[0]))
+        .sort((a, b) => a[0] - b[0]);
+      if (!liste.length) return null;
+      const davor = liste.filter((x) => x[0] < beginn);
+      return davor.length ? davor[davor.length - 1][1] : liste[0][1];
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /**
+   * Netzbezug in kWh seit start: aktueller Zaehlerstand minus Stand bei Beginn.
+   * Fehlt ein Stand oder ist die Differenz negativ (Zaehlertausch), gilt die
+   * Aenderung aus der Statistik.
+   */
+  async _netzbezugSeit(id, start) {
+    const anfang = await this._zaehlerstandBei(id, start);
+    const jetzt = kwhAus(this._hass && this._hass.states && this._hass.states[id]);
+    if (anfang !== null && jetzt !== null && jetzt >= anfang) return jetzt - anfang;
+    return this._statistikAenderung(id, start, { energy: "kWh" });
+  }
+
   /** Holt die Abrechnungswerte, hoechstens alle ABR_INTERVALL. */
   _abrechnungPruefen() {
     const c = this._config;
@@ -1841,7 +1895,7 @@ class LutarymEnergyFlowCard extends HTMLElement {
       kosten: this._abr ? this._abr.kosten : null };
     this._abr = abr;
     Promise.all([
-      this._statistikAenderung(e.grid_import_energy, start, { energy: "kWh" }),
+      this._netzbezugSeit(e.grid_import_energy, start),
       e.grid_cost ? this._statistikAenderung(e.grid_cost, start) : Promise.resolve(null),
     ]).then(([kwh, kosten]) => {
       if (this._abr !== abr) return;

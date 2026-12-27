@@ -4,6 +4,10 @@
 
 ## English
 
+### v1.7.1
+
+- Fix: grid import since the billing date is now the current meter reading minus the reading at the start of the period. Jumps of the meter that are missing in the statistics sum are counted, cost from the energy price follows. If a reading is missing or the difference is negative (meter replaced), the statistics are used as before
+
 ### v1.7.0
 
 - New: energy saving mode `energy_saving` (editor: General). Same look with all effects, but at most 15 frames per second instead of up to 60. Saves CPU, GPU and battery on tablets and wall panels
@@ -87,6 +91,10 @@ First release.
 - Languages: English, German, French and Japanese
 
 ## Deutsch
+
+### v1.7.1
+
+- Fix: Der Netzbezug seit dem Abrechnungsdatum ist jetzt der aktuelle Zählerstand minus der Stand bei Beginn. Sprünge des Zählers, die in der Statistiksumme fehlen, zählen damit mit, die Kosten über den Arbeitspreis folgen. Fehlt ein Stand oder ist die Differenz negativ (Zählertausch), gilt wie bisher die Statistik
 
 ### v1.7.0
 
@@ -172,6 +180,10 @@ Erste Veröffentlichung.
 
 ## Français
 
+### v1.7.1
+
+- Correction : le soutirage depuis la date de facturation est désormais l'index actuel du compteur moins l'index au début de la période. Les sauts du compteur absents de la somme statistique sont pris en compte, le coût calculé avec le prix du kWh suit. Si un index manque ou si la différence est négative (compteur remplacé), les statistiques servent comme avant
+
 ### v1.7.0
 
 - Nouveau : mode économie d'énergie `energy_saving` (éditeur : Général). Même aspect avec tous les effets, mais 15 images par seconde au maximum au lieu de 60. Économise processeur, carte graphique et batterie sur tablettes et panneaux muraux
@@ -255,6 +267,10 @@ Première version.
 - Langues : anglais, allemand, français et japonais
 
 ## 日本語
+
+### v1.7.1
+
+- 修正：請求日からの買電量を、現在のメーター値から期間開始時のメーター値を引いて計算するようにしました。統計の合計に含まれないメーター値の急な増加も反映され、電力量料金による電気代にも適用されます。値がない場合や差が負の場合（メーター交換）は、従来どおり統計を使用します
 
 ### v1.7.0
 
